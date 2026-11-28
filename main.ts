@@ -2,6 +2,7 @@
 // The deliverable is the static game under game/ and the four browser renders
 // under screenshots/. This program copies both to the output directory and
 // writes the dossier the competition's own library builds from those bytes.
+// It uses only Node's standard library and writes the same bytes on every run.
 
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
