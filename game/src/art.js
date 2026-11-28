@@ -1,278 +1,250 @@
-// Drawing vocabulary for Turkey Trot: ink-outlined primitives and the two
-// hand-built actors. Everything is drawn with canvas paths: no images load.
+// Original paper-cut cast: a feathered hero, a lantern farmer and picnic props.
+import { PALETTE as P } from './config.js';
 
-import { PALETTE } from './config.js';
-
-export function rounded(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
+export function rounded(ctx, x, y, w, h, radius = 12) {
+  const r = Math.min(radius, w / 2, h / 2);
   ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
 
-export function label(ctx, text, x, y, size, color, align = 'left', weight = 'bold') {
-  ctx.font = `${weight} ${size}px "Trebuchet MS", "DejaVu Sans", sans-serif`;
+export function ellipse(ctx, x, y, rx, ry, fill, stroke = null, lineWidth = 3, rotation = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+export function label(ctx, text, x, y, size = 20, color = P.cream, align = 'left', weight = '700', family = '"Trebuchet MS", sans-serif') {
+  ctx.font = `${weight} ${size}px ${family}`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.shadowColor = '#00000099';
-  ctx.shadowBlur = 3;
-  ctx.shadowOffsetY = 1;
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
 }
 
-export function panel(ctx, x, y, w, h, title, fill = PALETTE.panel) {
-  rounded(ctx, x + 4, y + 5, w, h, 10);
-  ctx.fillStyle = '#0a1014c9';
-  ctx.fill();
-  rounded(ctx, x, y, w, h, 10);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.strokeStyle = '#e9b55d';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.strokeStyle = '#ffffff24';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
-  if (title) {
-    rounded(ctx, x + 10, y - 1, Math.max(78, title.length * 8.1 + 20), 23, 5);
-    ctx.fillStyle = '#8d3c22';
-    ctx.fill();
-    ctx.strokeStyle = '#f1b853';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    label(ctx, title, x + 19, y + 11, 12, '#fff1cd');
-  }
+export function panel(ctx, x, y, w, h, fill = '#211c25e8', stroke = '#f4c47788', radius = 14) {
+  rounded(ctx, x + 4, y + 6, w, h, radius);
+  ctx.fillStyle = '#00000038'; ctx.fill();
+  rounded(ctx, x, y, w, h, radius);
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
 }
 
-export function meter(ctx, x, y, w, h, value, color, back = '#10191e') {
-  rounded(ctx, x, y, w, h, h / 2);
-  ctx.fillStyle = back;
-  ctx.fill();
-  ctx.strokeStyle = '#ffffff30';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  const width = Math.max(0, Math.min(1, value)) * (w - 4);
-  if (width > 0) {
-    rounded(ctx, x + 2, y + 2, width, h - 4, (h - 4) / 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.fillStyle = '#ffffff44';
-    ctx.fillRect(x + 4, y + 3, Math.max(0, width - 4), Math.max(1, (h - 6) / 3));
-  }
-}
-
-export function drawStars(ctx, x, y, count, color = '#ffe9a1') {
+export function drawFeather(ctx, x, y, scale = 1, color = P.gold, angle = 0) {
   ctx.save();
-  ctx.fillStyle = color;
-  for (let i = 0; i < count; i += 1) {
-    const a = (i / count) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * 24, y + Math.sin(a) * 24, 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-export function drawSpeech(ctx, x, y, text, color = '#fff6dc') {
-  ctx.save();
-  ctx.font = 'bold 14px "Trebuchet MS", sans-serif';
-  const w = ctx.measureText(text).width + 24;
-  rounded(ctx, x - w / 2 + 3, y - 14, w, 30, 9);
-  ctx.fillStyle = '#00000066';
-  ctx.fill();
-  rounded(ctx, x - w / 2, y - 17, w, 30, 9);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.strokeStyle = '#9b572e';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
   ctx.beginPath();
-  ctx.moveTo(x - 6, y + 12); ctx.lineTo(x + 5, y + 12); ctx.lineTo(x, y + 21);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  label(ctx, text, x, y - 2, 14, '#5a321c', 'center');
+  ctx.moveTo(0, 19);
+  ctx.bezierCurveTo(-17, 7, -14, -17, 1, -24);
+  ctx.bezierCurveTo(18, -10, 15, 10, 0, 19);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = P.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 21); ctx.lineTo(1, -15);
+  ctx.strokeStyle = '#fff0c0aa'; ctx.lineWidth = 2; ctx.stroke();
   ctx.restore();
 }
 
-// The turkey has a fan tail, a blue neck scarf and running feet, so it stays
-// recognisable even when the whole contact sheet is shrunk to a thumbnail.
-export function drawTurkey(ctx, turkey, time) {
-  const { x, y, facing, hidden, invulnerable } = turkey;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = '#00000055';
-  ctx.beginPath(); ctx.ellipse(0, 14, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
-  const angle = Math.atan2(facing.y, facing.x);
-  ctx.rotate(angle);
-  if (invulnerable > 0 && Math.floor(time * 12) % 2 === 0) ctx.globalAlpha = 0.45;
-  const stride = Math.sin(time * 13) * (turkey.moving ? 4.2 : 0.9);
-  ctx.translate(0, stride * 0.4);
-
-  // Tail fan: seven inked feathers with cream tips.
-  const fan = ['#633321', '#7b4026', '#9a5529', '#b56b2e', '#9a5529', '#7b4026', '#633321'];
-  for (let i = -3; i <= 3; i += 1) {
-    ctx.save();
-    ctx.rotate(i * 0.24);
-    ctx.fillStyle = fan[i + 3];
-    ctx.beginPath(); ctx.ellipse(-19, 0, 21, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#3a2117'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#f4ce7c';
-    ctx.beginPath(); ctx.ellipse(-35, 0, 5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.strokeStyle = '#e5a95b99';
-    ctx.beginPath(); ctx.moveTo(-30, -1); ctx.lineTo(-14, -1); ctx.stroke();
-    ctx.restore();
+export function drawCranberry(ctx, x, y, scale = 1, glow = false) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  if (glow) {
+    const g = ctx.createRadialGradient(0, 0, 3, 0, 0, 30);
+    g.addColorStop(0, '#ffcf6988'); g.addColorStop(1, '#ffcf6900');
+    ctx.fillStyle = g; ctx.fillRect(-30, -30, 60, 60);
   }
-
-  // Legs and three-toed feet alternate with the stride.
-  ctx.strokeStyle = '#d98b36'; ctx.lineWidth = 3;
-  for (const leg of [-1, 1]) {
-    const swing = stride * leg;
-    ctx.beginPath(); ctx.moveTo(leg * 6, 8); ctx.lineTo(leg * 6 + swing, 17); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(leg * 6 + swing, 17); ctx.lineTo(leg * 6 + swing + 6, 20);
-    ctx.moveTo(leg * 6 + swing, 17); ctx.lineTo(leg * 6 + swing + 1, 22);
-    ctx.moveTo(leg * 6 + swing, 17); ctx.lineTo(leg * 6 + swing - 5, 20);
-    ctx.stroke();
-  }
-
-  ctx.fillStyle = '#8b4c2d';
-  ctx.beginPath(); ctx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#3d2418'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#b06b36';
-  ctx.beginPath(); ctx.ellipse(4, -4, 13, 10, -0.1, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#e8b56a'; ctx.lineWidth = 1.4;
-  for (let i = -1; i <= 1; i += 1) {
-    ctx.beginPath(); ctx.moveTo(-8, i * 5); ctx.quadraticCurveTo(2, i * 5 - 3, 11, i * 4); ctx.stroke();
-  }
-  ctx.fillStyle = '#754026';
-  ctx.beginPath(); ctx.ellipse(1, 3, 8, 5, 0.2, 0, Math.PI * 2); ctx.fill();
-
-  // Neck, head, beak and wattle.
-  ctx.fillStyle = '#a45f30';
-  ctx.beginPath(); ctx.ellipse(12, -7, 7, 10, -0.25, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#3d2418'; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = '#b96d35';
-  ctx.beginPath(); ctx.ellipse(15, -12, 8, 8.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#f2b840';
-  ctx.beginPath(); ctx.moveTo(21, -13); ctx.lineTo(31, -10); ctx.lineTo(21, -7); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#8b5420'; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.fillStyle = '#cf3c2e';
-  ctx.beginPath(); ctx.ellipse(16, -19, 3, 5.5, -0.35, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(20, -3, 3.5, 5, 0.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff6e0';
-  ctx.beginPath(); ctx.arc(18, -13, 3.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#201913';
-  ctx.beginPath(); ctx.arc(19, -13, 1.6, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#422418'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(15, -18); ctx.lineTo(21, -17); ctx.stroke();
-
-  // The little blue scarf is the turkey's escaping-outfit signature.
-  ctx.fillStyle = '#397f92';
-  ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(15, 0); ctx.lineTo(11, 6); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#1d4c5b'; ctx.lineWidth = 1; ctx.stroke();
+  ellipse(ctx, -5, 2, 8, 10, '#b93439', P.ink, 2);
+  ellipse(ctx, 6, 2, 8, 10, '#d94a43', P.ink, 2);
+  ctx.fillStyle = '#5d7c4a';
+  ctx.beginPath(); ctx.moveTo(-1, -7); ctx.quadraticCurveTo(-14, -17, -10, -7); ctx.quadraticCurveTo(-2, -3, -1, -7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1, -7); ctx.quadraticCurveTo(12, -17, 10, -5); ctx.quadraticCurveTo(3, -2, 1, -7); ctx.fill();
+  ellipse(ctx, -7, -1, 2, 3, '#ff9a7755');
   ctx.restore();
-
-  if (hidden) {
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    drawHayBale(ctx, x, y, time);
-    ctx.restore();
-    label(ctx, 'HIDDEN', x, y - 34, 11, '#fff0bc', 'center');
-  }
 }
 
-// The farmer carries a swinging lantern and, when chasing, a pitchfork.
-export function drawFarmer(ctx, farmer, time) {
-  const { x, y, facing } = farmer;
-  const chasing = farmer.state === 'CHASE';
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = '#00000055';
-  ctx.beginPath(); ctx.ellipse(0, 16, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
-  if (chasing) {
-    ctx.strokeStyle = '#ff6741cc';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, -10, 27 + Math.sin(time * 9) * 2, 0, Math.PI * 2); ctx.stroke();
-  }
-  const flip = facing.x < -0.1 ? -1 : 1;
-  ctx.scale(flip, 1);
-
-  if (chasing) {
-    ctx.save();
-    ctx.translate(-16, -20); ctx.rotate(-0.5);
-    ctx.strokeStyle = '#7b5a3d'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(0, 30); ctx.lineTo(0, -34); ctx.stroke();
-    ctx.strokeStyle = '#bac4c4'; ctx.lineWidth = 2.5;
-    for (const dx of [-6, 0, 6]) {
-      ctx.beginPath(); ctx.moveTo(dx, -30); ctx.lineTo(dx, -50); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  ctx.fillStyle = '#2f4055';
-  rounded(ctx, -16, -6, 12, 22, 4); ctx.fill();
-  rounded(ctx, 4, -6, 12, 22, 4); ctx.fill();
-  ctx.strokeStyle = '#1b2533'; ctx.lineWidth = 2;
-  rounded(ctx, -17, 12, 15, 7, 3); ctx.fill(); ctx.stroke();
-  rounded(ctx, 3, 12, 15, 7, 3); ctx.fill(); ctx.stroke();
-
-  ctx.fillStyle = '#8d3f2e';
-  rounded(ctx, -18, -27, 36, 28, 8); ctx.fill();
-  ctx.strokeStyle = '#3a201b'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#4d6d84';
-  rounded(ctx, -12, -24, 24, 25, 5); ctx.fill();
-  ctx.strokeStyle = '#d9c190'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(-9, -22); ctx.lineTo(-9, -3); ctx.moveTo(9, -22); ctx.lineTo(9, -3); ctx.stroke();
-  ctx.fillStyle = '#c08a57';
-  rounded(ctx, -24, -23, 9, 20, 4); ctx.fill();
-  rounded(ctx, 15, -23, 9, 20, 4); ctx.fill();
-
-  ctx.fillStyle = '#c98f59';
-  ctx.beginPath(); ctx.arc(0, -37, 13, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#4a2e20'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#e4e0d0';
-  ctx.beginPath(); ctx.ellipse(0, -31, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3b281d';
-  ctx.beginPath(); ctx.ellipse(0, -33, 6, 2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#4a2e20'; ctx.lineWidth = 1.6;
+export function drawKernel(ctx, x, y, scale = 1, angle = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(scale, scale);
   ctx.beginPath();
-  ctx.moveTo(-9, -42); ctx.lineTo(-3, -40);
-  ctx.moveTo(3, -40); ctx.lineTo(9, -42);
-  ctx.stroke();
-  ctx.fillStyle = '#1c1a18';
-  ctx.beginPath(); ctx.arc(-5, -38, 1.5, 0, Math.PI * 2); ctx.arc(5, -38, 1.5, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = '#d6ab5e';
-  ctx.beginPath(); ctx.ellipse(0, -50, 23, 6, 0, 0, Math.PI * 2); ctx.fill();
-  rounded(ctx, -15, -62, 30, 15, 5); ctx.fill();
-  ctx.strokeStyle = '#71502c'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(-15, -48); ctx.lineTo(15, -62); ctx.moveTo(15, -48); ctx.lineTo(-15, -62); ctx.stroke();
-  ctx.fillStyle = '#8f3d2a';
-  ctx.fillRect(-14, -55, 28, 4);
-
-  // Swinging lantern in the forward hand.
-  const swing = Math.sin(time * 6) * 4;
-  ctx.strokeStyle = '#3b2a1d'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(21, -16); ctx.lineTo(27 + swing, -10); ctx.stroke();
-  ctx.fillStyle = '#ffdf8b';
-  ctx.beginPath(); ctx.arc(28 + swing, -6, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#6c4a28'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.moveTo(0, -12); ctx.quadraticCurveTo(12, -3, 8, 8); ctx.quadraticCurveTo(0, 15, -8, 8); ctx.quadraticCurveTo(-12, -3, 0, -12);
+  ctx.fillStyle = P.gold; ctx.fill(); ctx.strokeStyle = P.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = '#fff0a8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, 8); ctx.stroke();
+  ctx.fillStyle = '#7b874e';
+  ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(13, -24, 15, -11); ctx.quadraticCurveTo(8, -6, 0, -10); ctx.fill();
   ctx.restore();
+}
 
-  ctx.globalAlpha = 0.18;
-  const lamp = ctx.createRadialGradient(farmer.x + flip * 28, farmer.y - 6, 2, farmer.x + flip * 28, farmer.y - 6, 52);
-  lamp.addColorStop(0, '#ffdc83');
-  lamp.addColorStop(1, '#00000000');
-  ctx.fillStyle = lamp;
-  ctx.beginPath(); ctx.arc(farmer.x + flip * 28, farmer.y - 6, 52, 0, Math.PI * 2); ctx.fill();
-  ctx.globalAlpha = 1;
+export function drawPumpkin(ctx, x, y, scale = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ellipse(ctx, 0, 2, 31, 25, '#cf6935', P.ink, 3);
+  ellipse(ctx, -12, 2, 15, 24, '#e4833d', '#9c492c', 1.5);
+  ellipse(ctx, 12, 2, 15, 24, '#b95731', '#9c492c', 1.5);
+  ctx.strokeStyle = '#5c6c3f'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -20); ctx.quadraticCurveTo(4, -34, 15, -33); ctx.stroke();
+  ctx.restore();
+}
+
+export function drawTurkey(ctx, x, y, scale = 1, pose = 'run', time = 0, facing = 1, alpha = 1) {
+  const phase = time * (pose === 'run' ? 15 : 4);
+  const slide = pose === 'slide';
+  const jump = pose === 'jump';
+  const caught = pose === 'caught';
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(scale * facing, scale);
+  if (slide) { ctx.translate(0, -4); ctx.rotate(-0.09); }
+  const ink = '#2b2025';
+  const bodyY = slide ? -28 : (jump ? -47 : -49);
+  const bodyRx = slide ? 49 : 39;
+  const bodyRy = slide ? 24 : 32;
+
+  // Tail fan: five individually outlined feathers.
+  if (!slide) {
+    const fan = [-1.2, -0.65, -0.12, 0.42, 0.9];
+    fan.forEach((angle, index) => {
+      ctx.save(); ctx.translate(-27, bodyY + 2); ctx.rotate(angle);
+      ellipse(ctx, -9, -20, 14, 30, ['#6d3f32', '#8d4b35', '#b76139', '#d48347', '#e0a258'][index], ink, 3);
+      ctx.strokeStyle = '#f4c47a88'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-9, -43); ctx.lineTo(-9, -4); ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // Legs and feet.
+  ctx.strokeStyle = '#d8943e'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const legSwing = pose === 'run' ? Math.sin(phase) * 13 : (jump ? 9 : 0);
+  ctx.beginPath();
+  if (slide) {
+    ctx.moveTo(-25, -18); ctx.lineTo(-48, -8); ctx.lineTo(-59, -4);
+    ctx.moveTo(7, -18); ctx.lineTo(25, -7); ctx.lineTo(40, -5);
+  } else {
+    ctx.moveTo(-11, -24); ctx.lineTo(-16 + legSwing, -5); ctx.lineTo(-27 + legSwing, 0);
+    ctx.moveTo(12, -24); ctx.lineTo(16 - legSwing, -5); ctx.lineTo(28 - legSwing, 0);
+  }
+  ctx.stroke();
+
+  // Round body, layered wing, neck and expressive head.
+  ellipse(ctx, 0, bodyY, bodyRx, bodyRy, '#8d5037', ink, 3.5);
+  ellipse(ctx, -7, bodyY - 8, bodyRx * 0.68, bodyRy * 0.58, '#a9633f', null, 0, -0.15);
+  ellipse(ctx, 10, bodyY - 3, 23, 20, '#6d4033', ink, 2.5, -0.25);
+  ctx.strokeStyle = '#c88751'; ctx.lineWidth = 2.5;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath(); ctx.arc(8, bodyY - 3, 8 + i * 4, -1.1, 0.9); ctx.stroke();
+  }
+  if (!slide) {
+    ctx.strokeStyle = '#9f5b3b'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(19, bodyY - 14); ctx.quadraticCurveTo(28, bodyY - 46, 34, bodyY - 59); ctx.stroke();
+    ellipse(ctx, 35, bodyY - 65, 21, 22, '#b96c44', ink, 3);
+    ellipse(ctx, 42, bodyY - 71, 12, 14, '#cf8551', null, 0);
+    ctx.fillStyle = '#e4a33e';
+    ctx.beginPath(); ctx.moveTo(51, bodyY - 67); ctx.lineTo(70, bodyY - 59); ctx.lineTo(50, bodyY - 55); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 2.5; ctx.stroke();
+    ellipse(ctx, 43, bodyY - 73, 5.5, 7, P.white, ink, 2);
+    ellipse(ctx, 45, bodyY - 73, 2.5, 3.5, ink);
+    ctx.fillStyle = '#d34d42';
+    ctx.beginPath(); ctx.moveTo(48, bodyY - 58); ctx.quadraticCurveTo(57, bodyY - 41, 47, bodyY - 44); ctx.quadraticCurveTo(43, bodyY - 50, 48, bodyY - 58); ctx.fill();
+  } else {
+    ellipse(ctx, 34, bodyY - 10, 22, 19, '#b96c44', ink, 3);
+    ellipse(ctx, 43, bodyY - 14, 5, 6, P.white, ink, 2);
+    ellipse(ctx, 45, bodyY - 14, 2.2, 3, ink);
+    ctx.fillStyle = '#e4a33e';
+    ctx.beginPath(); ctx.moveTo(51, bodyY - 9); ctx.lineTo(69, bodyY - 4); ctx.lineTo(51, bodyY - 2); ctx.closePath(); ctx.fill();
+  }
+
+  // Tiny feather tufts and highlight specks keep the silhouette storybook-like.
+  ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  if (!slide) {
+    ctx.beginPath(); ctx.moveTo(26, bodyY - 83); ctx.lineTo(22, bodyY - 94); ctx.moveTo(31, bodyY - 84); ctx.lineTo(33, bodyY - 95); ctx.stroke();
+  }
+  ellipse(ctx, -12, bodyY - 16, 3, 2, '#e2aa6a66');
+  if (caught) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(38, bodyY - 80); ctx.lineTo(48, bodyY - 70); ctx.moveTo(48, bodyY - 80); ctx.lineTo(38, bodyY - 70); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawFarmer(ctx, x, y, scale = 1, pose = 'run', time = 0, facing = 1, alpha = 1) {
+  const phase = time * 11;
+  const leg = pose === 'run' ? Math.sin(phase) * 18 : 0;
+  const arm = pose === 'reach' ? -1.2 : Math.sin(phase + 1) * 0.25;
+  const ink = '#241d25';
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale * facing, scale);
+
+  // Boots and dungarees.
+  ctx.strokeStyle = ink; ctx.lineWidth = 17; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-14, -55); ctx.lineTo(-18 + leg, -9); ctx.moveTo(16, -55); ctx.lineTo(19 - leg, -9); ctx.stroke();
+  ctx.strokeStyle = '#432f2b'; ctx.lineWidth = 20;
+  ctx.beginPath(); ctx.moveTo(-18 + leg, -8); ctx.lineTo(-31 + leg, -3); ctx.moveTo(19 - leg, -8); ctx.lineTo(32 - leg, -3); ctx.stroke();
+
+  rounded(ctx, -35, -116, 70, 73, 18); ctx.fillStyle = '#35525b'; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
+  rounded(ctx, -41, -126, 82, 62, 21); ctx.fillStyle = '#a44436'; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#d06a47'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-23, -121); ctx.lineTo(-23, -77); ctx.moveTo(23, -121); ctx.lineTo(23, -77); ctx.stroke();
+  ctx.strokeStyle = '#39505a'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(-31, -103); ctx.lineTo(-22, -77); ctx.moveTo(31, -103); ctx.lineTo(22, -77); ctx.stroke();
+  ellipse(ctx, 0, -96, 5, 5, P.gold, ink, 2);
+  ellipse(ctx, -21, -98, 4, 4, P.gold, ink, 1.5);
+  ellipse(ctx, 21, -98, 4, 4, P.gold, ink, 1.5);
+
+  // Head, beard and straw hat.
+  ellipse(ctx, 0, -154, 30, 34, '#d99a68', ink, 3);
+  ctx.fillStyle = '#704535';
+  ctx.beginPath(); ctx.moveTo(-29, -151); ctx.quadraticCurveTo(-23, -119, 4, -127); ctx.quadraticCurveTo(30, -123, 30, -148); ctx.quadraticCurveTo(12, -139, -29, -151); ctx.fill();
+  ellipse(ctx, 19, -158, 4, 5, P.white, ink, 1.5); ellipse(ctx, 20, -158, 2, 3, ink);
+  ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(13, -170); ctx.lineTo(25, -174); ctx.stroke();
+  ellipse(ctx, 31, -149, 10, 7, '#d99a68', ink, 2);
+  ellipse(ctx, 0, -187, 49, 11, '#d5a955', ink, 3);
+  ctx.beginPath(); ctx.moveTo(-29, -187); ctx.quadraticCurveTo(-22, -220, 2, -218); ctx.quadraticCurveTo(28, -216, 31, -187); ctx.closePath();
+  ctx.fillStyle = '#e6bf69'; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#a74535'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-26, -193); ctx.lineTo(27, -193); ctx.stroke();
+
+  // Reaching arm and glowing lantern.
+  ctx.strokeStyle = '#a44436'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(29, -116); ctx.lineTo(63, -128 + arm * 24); ctx.stroke();
+  ellipse(ctx, 67, -127 + arm * 24, 11, 11, '#d99a68', ink, 2.5);
+  ctx.strokeStyle = ink; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(69, -120 + arm * 24); ctx.lineTo(75, -87 + arm * 24); ctx.stroke();
+  const lx = 75; const ly = -77 + arm * 24;
+  const glow = ctx.createRadialGradient(lx, ly, 3, lx, ly, 48);
+  glow.addColorStop(0, '#ffd66b99'); glow.addColorStop(1, '#ffd66b00');
+  ctx.fillStyle = glow; ctx.fillRect(lx - 48, ly - 48, 96, 96);
+  rounded(ctx, lx - 13, ly - 14, 26, 32, 5); ctx.fillStyle = '#ffc34f'; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx, ly - 14, 9, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#fff0a2'; ctx.fillRect(lx - 5, ly - 5, 10, 16);
+  ctx.restore();
+}
+
+export function drawSpeech(ctx, text, x, y, width = 220, color = P.cream) {
+  panel(ctx, x - width / 2, y - 24, width, 48, '#211b25ed', '#f5c56e', 12);
+  ctx.fillStyle = '#211b25';
+  ctx.beginPath(); ctx.moveTo(x - 9, y + 23); ctx.lineTo(x + 2, y + 35); ctx.lineTo(x + 11, y + 23); ctx.fill();
+  label(ctx, text, x, y, 18, color, 'center', '800');
+}
+
+export function drawButton(ctx, rect, title, subtitle = '', hovered = false, primary = true) {
+  ctx.save();
+  rounded(ctx, rect.x + 5, rect.y + 7, rect.w, rect.h, 14);
+  ctx.fillStyle = '#100d1499'; ctx.fill();
+  rounded(ctx, rect.x, rect.y, rect.w, rect.h, 14);
+  ctx.fillStyle = hovered ? '#ffd67e' : (primary ? P.gold : '#efe0bf');
+  ctx.fill();
+  ctx.strokeStyle = primary ? '#fff0ba' : '#8f7657'; ctx.lineWidth = 3; ctx.stroke();
+  label(ctx, title, rect.x + rect.w / 2, rect.y + (subtitle ? 27 : rect.h / 2), 24, P.ink, 'center', '900');
+  if (subtitle) label(ctx, subtitle, rect.x + rect.w / 2, rect.y + 51, 13, '#69462d', 'center', '700');
+  ctx.restore();
+}
+
+export function drawCheck(ctx, x, y, done, size = 12) {
+  rounded(ctx, x, y, size, size, 3);
+  ctx.fillStyle = done ? '#739153' : '#493a3c'; ctx.fill();
+  ctx.strokeStyle = done ? '#c5d69a' : '#826b5f'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (done) {
+    ctx.strokeStyle = '#fff1cf'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x + 2.5, y + 6); ctx.lineTo(x + 5, y + 9); ctx.lineTo(x + 10, y + 3); ctx.stroke();
+  }
 }

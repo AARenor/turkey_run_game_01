@@ -1,9 +1,6 @@
-// Hand-in program for Turkey Trot: Breakout (Node 22, standard library only).
-// The deliverable is the static game under game/ and the four browser renders
-// under screenshots/. This program copies both to the output directory and
-// writes the dossier the competition's own library builds from those bytes.
-// It uses only Node's standard library and writes the same bytes on every run.
-
+// Hand-in program for The Last Gobble (Node 22, standard library only).
+// Copies the static game and four genuine browser renders, then writes the
+// deterministic dossier expected by the competition's unchanged kit library.
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,5 +22,4 @@ const dossier = buildDossier(output, {
 });
 
 writeFileSync(join(output, 'dossier.json'), dossier);
-// A short log makes a local run's destination and dossier size easy to verify.
 console.log(`Packed ${dossier.length} dossier bytes into ${output}`);

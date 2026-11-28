@@ -1,59 +1,42 @@
-// Keyboard and pointer handling. Movement is keys; the mouse aims corn decoys
-// and presses the menu and restart buttons.
-
-const MOVE_LEFT = ['KeyA', 'ArrowLeft'];
-const MOVE_RIGHT = ['KeyD', 'ArrowRight'];
-const MOVE_UP = ['KeyW', 'ArrowUp'];
-const MOVE_DOWN = ['KeyS', 'ArrowDown'];
-
+// Keyboard and mouse intent with edge-triggered actions. No game state lives here.
 export function createInput(canvas) {
-  const held = new Set();
-  const fresh = new Set();
-  const mouse = { sx: 0, sy: 0, x: 0, y: 0, down: false, clicked: false };
+  const keys = new Set();
+  const pressed = new Set();
+  const mouse = { x: 720, y: 420, clicked: false };
+  const blocked = new Set([
+    'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight',
+    'KeyE', 'KeyP', 'KeyM', 'KeyR', 'Escape', 'Enter',
+  ]);
 
-  const blocked = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
   window.addEventListener('keydown', (event) => {
     if (blocked.has(event.code)) event.preventDefault();
-    if (!held.has(event.code)) fresh.add(event.code);
-    held.add(event.code);
+    if (!keys.has(event.code)) pressed.add(event.code);
+    keys.add(event.code);
   });
-  window.addEventListener('keyup', (event) => held.delete(event.code));
-  window.addEventListener('blur', () => held.clear());
-
-  function locate(event) {
+  window.addEventListener('keyup', (event) => keys.delete(event.code));
+  window.addEventListener('blur', () => { keys.clear(); pressed.clear(); mouse.clicked = false; });
+  canvas.addEventListener('pointermove', (event) => {
     const rect = canvas.getBoundingClientRect();
-    mouse.sx = (event.clientX - rect.left) * canvas.width / rect.width;
-    mouse.sy = (event.clientY - rect.top) * canvas.height / rect.height;
-    mouse.x = mouse.sx;
-    mouse.y = mouse.sy;
-  }
-  canvas.addEventListener('pointermove', locate);
+    mouse.x = (event.clientX - rect.left) * canvas.width / rect.width;
+    mouse.y = (event.clientY - rect.top) * canvas.height / rect.height;
+  });
   canvas.addEventListener('pointerdown', (event) => {
-    locate(event);
-    mouse.down = true;
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = (event.clientX - rect.left) * canvas.width / rect.width;
+    mouse.y = (event.clientY - rect.top) * canvas.height / rect.height;
     mouse.clicked = true;
   });
-  window.addEventListener('pointerup', () => { mouse.down = false; });
 
   return {
     mouse,
-    held,
-    down: (code) => held.has(code),
-    pressed: (code) => fresh.has(code),
-    anyPressed: (codes) => codes.some((code) => fresh.has(code)),
-    axis() {
-      let x = 0;
-      let y = 0;
-      if (MOVE_LEFT.some((c) => held.has(c))) x -= 1;
-      if (MOVE_RIGHT.some((c) => held.has(c))) x += 1;
-      if (MOVE_UP.some((c) => held.has(c))) y -= 1;
-      if (MOVE_DOWN.some((c) => held.has(c))) y += 1;
-      const length = Math.hypot(x, y);
-      return length > 0 ? { x: x / length, y: y / length } : { x: 0, y: 0 };
-    },
-    endFrame() {
-      fresh.clear();
-      mouse.clicked = false;
-    },
+    down(...codes) { return codes.some((code) => keys.has(code)); },
+    anyPressed(...codes) { return codes.some((code) => pressed.has(code)); },
+    endFrame() { pressed.clear(); mouse.clicked = false; },
   };
+}
+
+export function inside(point, rect) {
+  return point.x >= rect.x && point.x <= rect.x + rect.w
+    && point.y >= rect.y && point.y <= rect.y + rect.h;
 }

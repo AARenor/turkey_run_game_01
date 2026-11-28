@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241a24">
 <link rel="icon" href="data:,">
-<title>Turkey Trot: Breakout — a Thanksgiving escape</title>
+<title>The Last Gobble — a Thanksgiving escape</title>
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #171a1c; }
-  body { display: flex; align-items: center; justify-content: center; }
-  #stage { position: relative; width: min(100vw, 160vh); aspect-ratio: 16 / 10; box-shadow: 0 0 44px #000a; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #171219; }
+  body { display: grid; place-items: center; font-family: "Trebuchet MS", sans-serif; }
+  #stage { position: relative; width: min(100vw, 177.7778vh); aspect-ratio: 16 / 9; background: #241a24; box-shadow: 0 24px 90px #000b; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
   #sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #rotate { display: none; position: absolute; inset: 0; place-items: center; padding: 32px; text-align: center; color: #fff0d0; background: #241a24; font-size: 20px; }
+  @media (orientation: portrait) and (max-width: 700px) { #rotate { display: grid; } }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="game" width="1024" height="640" aria-label="Turkey Trot: Breakout — a turkey escapes the farmer, the carving knife and the oven"></canvas>
-<p id="sr" role="status" aria-live="polite"></p></div>
+<main id="stage" aria-label="The Last Gobble, a Thanksgiving escape game">
+  <canvas id="game" width="1280" height="720" aria-label="A turkey escapes a farmer, carving knives and an oven through farmyard, pantry and kitchen"></canvas>
+  <p id="sr" role="status" aria-live="polite">The Last Gobble. Press Enter or choose Start Escape.</p>
+  <div id="rotate">Turn your device sideways to play The Last Gobble.</div>
+</main>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,151 +1,134 @@
-// Title and end screens: illustrated menu, route map, control legend and the
-// caught / escaped results with a restart button.
-
-import { VIEW_H, VIEW_W } from './config.js';
-import { drawFarmer, drawSpeech, drawStars, drawTurkey, label, panel, rounded } from './art.js';
-import { drawCorn, drawKnife, drawOven } from './props.js';
-
-export const BUTTONS = {
-  start: { x: 392, y: 434, w: 240, h: 54 },
-  restart: { x: 392, y: 470, w: 240, h: 54 },
-};
-
-function drawBackdrop(ctx, time, warm) {
-  const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-  if (warm) {
-    g.addColorStop(0, '#f2bc72'); g.addColorStop(0.55, '#bc7441'); g.addColorStop(1, '#4a3025');
-  } else {
-    g.addColorStop(0, '#1c2b34'); g.addColorStop(0.62, '#47302a'); g.addColorStop(1, '#171717');
-  }
+// Title, pause and outcome screens. Every state uses the game's own cast and art.
+import { ACTS, BUTTONS, GROUND, PALETTE as P, VIEW_H, VIEW_W } from './config.js';
+import { drawButton, drawCranberry, drawFarmer, drawFeather, drawKernel, drawPumpkin, drawSpeech, drawTurkey, ellipse, label, panel, rounded } from './art.js';
+import { drawScenery } from './scenery.js';
+import { inside } from './input.js';
+function vignette(ctx, strength = 0.55) {
+  const g = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, 250, VIEW_W / 2, VIEW_H / 2, 780);
+  g.addColorStop(0, '#120e1800'); g.addColorStop(1, `#120e18${Math.floor(strength * 255).toString(16).padStart(2, '0')}`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.globalAlpha = warm ? 0.4 : 0.24;
-  for (let i = 0; i < 18; i += 1) {
-    drawStars(ctx, (i * 83 + 40) % VIEW_W, 180 + ((i * 47) % 380), 5, warm ? '#ffe9b0' : '#f6c477');
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = warm ? '#3b2c2566' : '#0d1318aa';
-  for (let i = 0; i < 7; i += 1) {
-    const x = i * 160 - 30;
-    ctx.fillRect(x, 392, 120, 250);
-    ctx.beginPath(); ctx.moveTo(x - 12, 392); ctx.lineTo(x + 60, 332); ctx.lineTo(x + 132, 392); ctx.closePath(); ctx.fill();
-  }
 }
 
-function drawButton(ctx, rect, text, hovered) {
-  rounded(ctx, rect.x + 3, rect.y + 5, rect.w, rect.h, 12);
-  ctx.fillStyle = '#00000077'; ctx.fill();
-  rounded(ctx, rect.x, rect.y, rect.w, rect.h, 12);
-  ctx.fillStyle = hovered ? '#ffd782' : '#e7a447';
-  ctx.fill();
-  ctx.strokeStyle = '#fff0c5'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.font = 'bold 21px "Trebuchet MS", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#362615'; ctx.fillText(text, rect.x + rect.w / 2, rect.y + rect.h / 2);
-}
-
-function drawRoute(ctx, time) {
-  const y = 326;
-  ctx.strokeStyle = '#e8bf7a88'; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
-  ctx.beginPath(); ctx.moveTo(196, y); ctx.lineTo(828, y); ctx.stroke();
-  ctx.setLineDash([]);
-  const stops = [
-    { x: 214, text: 'FARMYARD' },
-    { x: 510, text: 'BARN' },
-    { x: 806, text: 'KITCHEN' },
-  ];
-  stops.forEach((stop, i) => {
-    ctx.fillStyle = '#26343a';
-    ctx.beginPath(); ctx.arc(stop.x, y, 17, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#f0b348'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#ffd985';
-    ctx.beginPath(); ctx.arc(stop.x, y, 6 + Math.sin(time * 3 + i) * 1.2, 0, Math.PI * 2); ctx.fill();
-    label(ctx, stop.text, stop.x, y + 31, 11, '#f3dfb8', 'center');
+function routeCards(ctx) {
+  ACTS.forEach((act, index) => {
+    const x = 88 + index * 137;
+    rounded(ctx, x, 446, 123, 68, 11);
+    ctx.fillStyle = '#2b2029e8'; ctx.fill(); ctx.strokeStyle = '#e0ad6355'; ctx.lineWidth = 2; ctx.stroke();
+    label(ctx, `0${index + 1}`, x + 16, 466, 13, P.gold, 'left', '900');
+    label(ctx, act.short, x + 16, 491, 16, P.cream, 'left', '900');
+    if (index < 2) label(ctx, '›', x + 130, 481, 25, '#d5a75e', 'center', '900');
   });
 }
 
-export function drawTitleScreen(ctx, game, mouse) {
-  drawBackdrop(ctx, game.time, false);
+export function drawTitleScreen(ctx, game, mouse, time) {
+  drawScenery(ctx, { act: 0, elapsed: 0 }, time);
+  const shade = ctx.createLinearGradient(0, 0, VIEW_W, 0);
+  shade.addColorStop(0, '#241922f5'); shade.addColorStop(0.49, '#241922cf'); shade.addColorStop(0.75, '#24192222'); shade.addColorStop(1, '#24192255');
+  ctx.fillStyle = shade; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  const floor = ctx.createLinearGradient(0, 430, 0, VIEW_H); floor.addColorStop(0, '#21192300'); floor.addColorStop(1, '#17131ddd');
+  ctx.fillStyle = floor; ctx.fillRect(0, 400, VIEW_W, 320);
 
-  // A big character vignette: turkey left, farmer right, kitchen dangers below.
-  ctx.save(); ctx.translate(136, 388); ctx.scale(3.1, 3.1);
-  drawTurkey(ctx, { x: 0, y: 0, facing: { x: 1, y: -0.2 }, hidden: false, invulnerable: 0, moving: false }, game.time);
-  ctx.restore();
-  ctx.save(); ctx.translate(882, 388); ctx.scale(2.8, 2.8);
-  drawFarmer(ctx, { x: 0, y: 0, facing: { x: -1, y: 0 }, state: 'CHASE' }, game.time);
-  ctx.restore();
-  drawSpeech(ctx, 872, 296, 'GOBBLE!');
-  ctx.save(); ctx.translate(716, 548); ctx.scale(0.8, 0.8);
-  drawOven(ctx, { x: 0, y: 0, w: 174, h: 104 }, game.time);
-  ctx.restore();
-  ctx.save(); ctx.translate(40, 36); ctx.scale(0.72, 0.72);
-  drawKnife(ctx, { anchorX: 250, anchorY: 0, length: 188, speed: 1.4, phase: 0.5 }, game.time);
-  ctx.restore();
-  ctx.save(); ctx.translate(260, 528); ctx.scale(1.3, 1.3);
-  drawCorn(ctx, 0, 0, game.time);
-  ctx.restore();
+  rounded(ctx, 88, 51, 337, 34, 17); ctx.fillStyle = '#36242ddd'; ctx.fill(); ctx.strokeStyle = '#e7b76577'; ctx.lineWidth = 1.5; ctx.stroke();
+  label(ctx, 'AN ORIGINAL THANKSGIVING ESCAPE', 256, 68, 12, '#f5cf87', 'center', '900');
+  label(ctx, 'THE LAST', 87, 153, 64, P.cream, 'left', '900', 'Georgia, serif');
+  label(ctx, 'GOBBLE', 80, 253, 116, P.gold, 'left', '900', 'Georgia, serif');
+  ctx.strokeStyle = '#d85d43'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(91, 321); ctx.lineTo(501, 307); ctx.stroke();
+  label(ctx, 'Dinner is on the menu.', 92, 355, 28, '#f3dec0', 'left', '700', 'Georgia, serif');
+  label(ctx, 'You are not.', 92, 391, 28, '#ef9877', 'left', '700', 'Georgia, serif');
+  label(ctx, 'Outrun the farmer. Duck the blade. Avoid the oven.', 93, 426, 16, '#d2bea0', 'left', '600');
+  routeCards(ctx);
+  drawButton(ctx, BUTTONS.start, 'START ESCAPE', 'ENTER  ·  CLICK  ·  48 SECONDS', inside(mouse, BUTTONS.start));
+  label(ctx, 'Jump · slide · sprint · throw corn decoys', 251, 639, 15, '#d8c19c', 'center', '700');
+  label(ctx, 'Best escape: ' + Math.max(game.best, 0).toLocaleString('en-US'), 251, 668, 13, '#a89278', 'center', '700');
 
-  panel(ctx, 218, 36, 588, 170, 'THANKSGIVING IS AT SUNDOWN');
-  ctx.font = 'bold 58px "Trebuchet MS", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#371d14';
-  ctx.strokeText('TURKEY TROT', 512, 110);
-  ctx.fillStyle = '#ffd27d'; ctx.fillText('TURKEY TROT', 512, 110);
-  label(ctx, 'B R E A K O U T', 512, 160, 19, '#f2a45a', 'center');
-  label(ctx, 'Farmyard  →  Barn  →  Kitchen  →  Freedom', 512, 189, 15, '#f7e3bb', 'center');
-
-  drawRoute(ctx, game.time);
-  drawButton(ctx, BUTTONS.start, 'START ESCAPE',
-    mouse.sx >= BUTTONS.start.x && mouse.sx <= BUTTONS.start.x + BUTTONS.start.w
-    && mouse.sy >= BUTTONS.start.y && mouse.sy <= BUTTONS.start.y + BUTTONS.start.h);
-  label(ctx, 'or press ENTER / SPACE', 512, 503, 12, '#e6d1ac', 'center');
-
-  panel(ctx, 142, 520, 740, 100, 'HOW TO ESCAPE');
-  label(ctx, 'WASD / arrows run  ·  SPACE sprint  ·  SHIFT beside hay to hide', 512, 549, 15, '#f7e3bb', 'center');
-  label(ctx, 'E or click tosses a corn decoy  ·  grab 2 corn per stage, then find the exit', 512, 577, 14, '#e8d3ad', 'center');
-  label(ctx, 'Dodge the carving knife and blazing oven. Three lives. Beat the dinner bell.', 512, 605, 13, '#cdb992', 'center');
+  // Hero tableau on the right: a huge turkey, a hungry farmer and falling corn.
+  ellipse(ctx, 890, 587, 145, 23, '#17131c55');
+  drawFarmer(ctx, 1158, 586, 1.62, 'reach', time, -1);
+  drawSpeech(ctx, 'THAT’S MY DINNER!', 1072, 269, 240, '#ffb090');
+  drawTurkey(ctx, 895, 585, 1.78, 'run', time);
+  for (let i = 0; i < 5; i += 1) drawKernel(ctx, 675 + i * 37, 378 + Math.sin(time * 3 + i) * 12, 0.75, i * 0.5);
+  drawCranberry(ctx, 755, 543, 0.85, true);
+  drawCranberry(ctx, 795, 516, 0.7, true);
+  drawPumpkin(ctx, 1250, 622, 1.3);
+  drawFeather(ctx, 1080, 493, 1.25, '#e7a34d', 0.8);
+  vignette(ctx, 0.32);
+  label(ctx, 'FARMYARD  →  PANTRY  →  KITCHEN', 1005, 676, 13, '#f3d6a1', 'center', '900');
 }
 
-export function drawEndScreen(ctx, game, mouse) {
-  const win = game.result === 'win';
-  drawBackdrop(ctx, game.time, win);
-  ctx.save();
-  ctx.translate(win ? 148 : 870, 420);
-  ctx.scale(2.9, 2.9);
-  if (win) drawTurkey(ctx, { x: 0, y: 0, facing: { x: 1, y: -0.1 }, hidden: false, invulnerable: 0, moving: false }, game.time);
-  else drawFarmer(ctx, { x: 0, y: 0, facing: { x: -1, y: 0 }, state: 'CHASE' }, game.time);
-  ctx.restore();
+export function drawPauseScreen(ctx, game, mouse) {
+  ctx.fillStyle = '#17131cb9'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  panel(ctx, 390, 246, 500, 292, '#241c27f7', '#e4b363', 20);
+  drawFeather(ctx, 640, 298, 1.1, P.gold, -0.15);
+  label(ctx, 'CATCH YOUR BREATH', 640, 351, 37, P.cream, 'center', '900', 'Georgia, serif');
+  label(ctx, 'The farmer will wait. Probably.', 640, 397, 18, '#cfb99b', 'center', '600');
+  drawButton(ctx, BUTTONS.resume, 'KEEP RUNNING', 'P / ESC TO RESUME', inside(mouse, BUTTONS.resume));
+  label(ctx, 'R restart   ·   M sound   ·   E corn decoy', 640, 503, 14, '#a99177', 'center', '600');
+}
 
-  panel(ctx, 292, 42, 700, 296, win ? 'THE GREAT ESCAPE' : 'DINNER IS SERVED');
-  ctx.font = 'bold 63px "Trebuchet MS", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 9;
-  ctx.strokeStyle = win ? '#3b2416' : '#261416';
-  ctx.strokeText(win ? 'ESCAPED!' : 'CAUGHT!', 642, 122);
-  ctx.fillStyle = win ? '#ffdb83' : '#ff8f6d';
-  ctx.fillText(win ? 'ESCAPED!' : 'CAUGHT!', 642, 122);
-  label(ctx, game.outcome, 642, 176, 16, '#f5e4c2', 'center');
-  label(ctx, win ? 'Dinner is cancelled. The turkey is a legend.'
-    : 'The farmer corners the turkey. Try another route.', 642, 210, 14, '#d9c5a5', 'center');
-
-  const stats = [
-    ['SCORE', String(game.score)],
-    ['DISTANCE', `${Math.floor(game.distance / 10)} m`],
-    ['TIME LEFT', `${Math.ceil(game.remaining)} s`],
-    ['BEST', String(game.best)],
+function stats(ctx, game, x, y, wide = false) {
+  const items = [
+    ['SCORE', Math.floor(game.score).toLocaleString('en-US')],
+    ['DISTANCE', `${Math.floor(game.distance)} m`],
+    ['CRANBERRIES', String(game.berries).padStart(2, '0')],
+    ['NEAR MISSES', String(game.nearMisses).padStart(2, '0')],
   ];
-  stats.forEach(([name, value], i) => {
-    const x = 320 + i * 166;
-    rounded(ctx, x, 244, 154, 70, 8);
-    ctx.fillStyle = '#18242a'; ctx.fill();
-    ctx.strokeStyle = '#c69750'; ctx.lineWidth = 2; ctx.stroke();
-    label(ctx, name, x + 77, 263, 10, '#b7c8c6', 'center');
-    label(ctx, value, x + 77, 288, 18, '#ffe0a0', 'center');
+  const w = wide ? 114 : 150;
+  items.forEach(([name, value], index) => {
+    const xx = x + index * (w + 12);
+    panel(ctx, xx, y, w, 64, '#1c1922e8', '#c89b5a55', 10);
+    label(ctx, name, xx + 13, y + 19, 10, '#c7b393', 'left', '900');
+    label(ctx, value, xx + 13, y + 44, 23, P.cream, 'left', '900');
   });
+}
 
-  drawButton(ctx, BUTTONS.restart, 'PLAY AGAIN',
-    mouse.sx >= BUTTONS.restart.x && mouse.sx <= BUTTONS.restart.x + BUTTONS.restart.w
-    && mouse.sy >= BUTTONS.restart.y && mouse.sy <= BUTTONS.restart.y + BUTTONS.restart.h);
-  label(ctx, 'or press ENTER / R', 512, 552, 14, '#e6d1ac', 'center');
-  panel(ctx, 236, 570, 552, 54, 'TIP');
-  label(ctx, 'Toss corn to pull the farmer away, then sprint for the exit.', 512, 598, 14, '#f3e0b9', 'center');
+export function drawEndScreen(ctx, game, mouse, time) {
+  const escaped = game.screen === 'escaped';
+  drawScenery(ctx, game, time);
+  ctx.fillStyle = escaped ? '#17342c38' : '#241522ba'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  vignette(ctx, escaped ? 0.22 : 0.55);
+
+  if (escaped) {
+    // A sunrise getaway: turkey safely beyond the gate, farmer left far behind.
+    ellipse(ctx, 250, 560, 154, 24, '#1b262455');
+    drawFarmer(ctx, 52, 569, 0.76, 'run', time, 1, 0.72);
+    drawTurkey(ctx, 310, 564, 1.82, 'jump', time);
+    for (let i = 0; i < 4; i += 1) drawCranberry(ctx, 488 + i * 33, 589 - i * 8, 0.7, true);
+    rounded(ctx, 700, 107, 335, 38, 19); ctx.fillStyle = '#537a55dd'; ctx.fill(); ctx.strokeStyle = '#cde4a3'; ctx.lineWidth = 2; ctx.stroke();
+    label(ctx, 'DINNER IS OFFICIALLY CANCELLED', 867, 126, 14, '#eef3c9', 'center', '900');
+    label(ctx, 'ESCAPED!', 696, 229, 82, '#ffe09a', 'left', '900', 'Georgia, serif');
+    label(ctx, game.reason, 701, 300, 21, '#fff0d0', 'left', '700');
+    label(ctx, 'One brave bird. Three acts. Zero gravy.', 702, 339, 18, '#cfddb5', 'left', '600');
+    stats(ctx, game, 700, 390, true);
+    const bonus = game.resultBonus || 0;
+    panel(ctx, 700, 470, 500, 51, '#2c3f32e8', '#b9cf8d77', 10);
+    label(ctx, `ESCAPE BONUS  +${bonus.toLocaleString('en-US')}`, 720, 495, 17, '#dbe9b4', 'left', '900');
+    label(ctx, 'BEST  ' + Math.max(game.best, Math.floor(game.score)).toLocaleString('en-US'), 1178, 495, 14, '#f5d899', 'right', '900');
+    drawButton(ctx, BUTTONS.restart, 'RUN AGAIN', 'R / ENTER', inside(mouse, BUTTONS.restart));
+    drawButton(ctx, BUTTONS.menu, 'TITLE SCREEN', '', inside(mouse, BUTTONS.menu), false);
+    label(ctx, 'A faster line. More cranberries. One cleaner getaway.', 310, 670, 16, '#d8e0bd', 'center', '600');
+  } else {
+    // Comic defeat: the farmer has his feathered prize.
+    drawFarmer(ctx, 309, 612, 2.05, 'reach', time, 1);
+    drawTurkey(ctx, 421, 420, 1.22, 'caught', time);
+    ctx.strokeStyle = '#342a31'; ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i += 1) { ctx.beginPath(); ctx.moveTo(355 + i * 16, 432); ctx.lineTo(390 + i * 12, 545); ctx.stroke(); }
+    drawSpeech(ctx, 'GOTCHA, GOBBLE.', 332, 230, 250, '#ffb090');
+    label(ctx, 'CAUGHT!', 688, 191, 82, '#ef9679', 'left', '900', 'Georgia, serif');
+    label(ctx, game.reason, 695, 265, 21, '#f4d9c2', 'left', '700');
+    label(ctx, 'Dinner won this round. Feathers are still free.', 696, 307, 17, '#c8af99', 'left', '600');
+    stats(ctx, game, 695, 350, true);
+    panel(ctx, 695, 431, 500, 82, '#2b2028e8', '#ce775c66', 12);
+    label(ctx, 'NEXT TIME', 715, 454, 11, '#e5a27d', 'left', '900');
+    label(ctx, 'Slide under beams. Toss corn to widen the gap.', 715, 483, 16, '#efcfb1', 'left', '700');
+    label(ctx, 'BEST  ' + Math.max(game.best, Math.floor(game.score)).toLocaleString('en-US'), 1174, 454, 14, '#f2cf8e', 'right', '900');
+    drawButton(ctx, BUTTONS.restart, 'TRY AGAIN', 'R / ENTER', inside(mouse, BUTTONS.restart));
+    drawButton(ctx, BUTTONS.menu, 'TITLE SCREEN', '', inside(mouse, BUTTONS.menu), false);
+    label(ctx, 'The dinner bell is patient. Your feathers aren’t.', 310, 677, 16, '#c8ad98', 'center', '600');
+  }
+}
+
+export function drawScreens(ctx, game, mouse, time) {
+  if (game.screen === 'title') drawTitleScreen(ctx, game, mouse, time);
+  else if (game.screen === 'paused') drawPauseScreen(ctx, game, mouse);
+  else if (game.screen === 'caught' || game.screen === 'escaped') drawEndScreen(ctx, game, mouse, time);
 }
