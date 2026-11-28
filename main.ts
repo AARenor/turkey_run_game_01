@@ -24,4 +24,5 @@ const dossier = buildDossier(output, {
 });
 
 writeFileSync(join(output, 'dossier.json'), dossier);
-console.log(`Wrote game, screenshots and dossier.json to ${output}`);
+// A short log makes a local run's destination and dossier size easy to verify.
+console.log(`Packed ${dossier.length} dossier bytes into ${output}`);
