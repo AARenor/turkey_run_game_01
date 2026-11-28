@@ -1,42 +1,44 @@
-// Keyboard and mouse intent with edge-triggered actions. No game state lives here.
-export function createInput(canvas) {
-  const keys = new Set();
-  const pressed = new Set();
-  const mouse = { x: 720, y: 420, clicked: false };
-  const blocked = new Set([
-    'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight',
-    'KeyE', 'KeyP', 'KeyM', 'KeyR', 'Escape', 'Enter',
-  ]);
+// Keyboard and mouse intent. No game rules live here: just the current buttons and one-shot presses.
+const held = new Set();
+const pressed = new Set();
+const tracked = new Set([
+  'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS',
+  'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyF', 'KeyH', 'KeyM', 'KeyP', 'Enter', 'KeyR',
+]);
 
-  window.addEventListener('keydown', (event) => {
-    if (blocked.has(event.code)) event.preventDefault();
-    if (!keys.has(event.code)) pressed.add(event.code);
-    keys.add(event.code);
-  });
-  window.addEventListener('keyup', (event) => keys.delete(event.code));
-  window.addEventListener('blur', () => { keys.clear(); pressed.clear(); mouse.clicked = false; });
-  canvas.addEventListener('pointermove', (event) => {
-    const rect = canvas.getBoundingClientRect();
-    mouse.x = (event.clientX - rect.left) * canvas.width / rect.width;
-    mouse.y = (event.clientY - rect.top) * canvas.height / rect.height;
-  });
+export function createInput(canvas) {
+  function onKeyDown(event) {
+    if (!tracked.has(event.code)) return;
+    event.preventDefault();
+    if (!held.has(event.code)) pressed.add(event.code);
+    held.add(event.code);
+  }
+
+  function onKeyUp(event) {
+    if (!tracked.has(event.code)) return;
+    event.preventDefault();
+    held.delete(event.code);
+  }
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', () => held.clear());
   canvas.addEventListener('pointerdown', (event) => {
-    const rect = canvas.getBoundingClientRect();
-    mouse.x = (event.clientX - rect.left) * canvas.width / rect.width;
-    mouse.y = (event.clientY - rect.top) * canvas.height / rect.height;
-    mouse.clicked = true;
+    event.preventDefault();
+    pressed.add('Pointer');
   });
 
   return {
-    mouse,
-    down(...codes) { return codes.some((code) => keys.has(code)); },
-    anyPressed(...codes) { return codes.some((code) => pressed.has(code)); },
-    endFrame() { pressed.clear(); mouse.clicked = false; },
+    isDown(code) { return held.has(code); },
+    wasPressed(code) { return pressed.has(code); },
+    left() { return held.has('ArrowLeft') || held.has('KeyA'); },
+    right() { return held.has('ArrowRight') || held.has('KeyD'); },
+    slow() { return held.has('ArrowDown') || held.has('KeyS'); },
+    sprint() { return held.has('ShiftLeft') || held.has('ShiftRight'); },
+    jumpPressed() { return pressed.has('Space') || pressed.has('ArrowUp') || pressed.has('KeyW'); },
+    slidePressed() { return pressed.has('ArrowDown') || pressed.has('KeyS'); },
+    hidePressed() { return pressed.has('KeyH') || pressed.has('KeyE'); },
+    decoyPressed() { return pressed.has('Pointer') || pressed.has('KeyF'); },
+    clearFrame() { pressed.clear(); },
   };
-}
-
-export function inside(point, rect) {
-  return point.x >= rect.x && point.x <= rect.x + rect.w
-    && point.y >= rect.y && point.y <= rect.y + rect.h;
 }

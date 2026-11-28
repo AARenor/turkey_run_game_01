@@ -4,12 +4,13 @@
 [![rank](https://make.fun/badge/turkey-run-game-01/AARenor/turkey_run_game_01/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 [![reward](https://make.fun/badge/turkey-run-game-01/AARenor/turkey_run_game_01/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
-The Last Gobble is an original side-view Thanksgiving escape game: jump, slide, sprint and throw corn decoys through the farmyard, pantry and kitchen while a lantern-carrying farmer closes in. It was built from scratch as modular HTML5 canvas code with hand-drawn vector art and locally synthesised Web Audio, with no build step or network requests.
+Feast or Flight is a three-act offline browser game in which a turkey sprints, jumps, slides, hides and throws corn to escape a lantern-carrying farmer, a pantry of hazards and a kitchen full of ovens and carving knives. The art, music, tuning and screenshots were made by hand in Canvas 2D and Web Audio, with each game system split into its own small ES module.
 
 ## Run it
 
 ```sh
-node serve.ts
+node serve.ts    # play at http://localhost:8080
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # hand-in output + dossier
 ```
 
 ---

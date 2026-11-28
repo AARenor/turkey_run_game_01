@@ -3,27 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#241a24">
-<link rel="icon" href="data:,">
-<title>The Last Gobble — a Thanksgiving escape</title>
+<title>Feast or Flight — a turkey escape game</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #171219; }
-  body { display: grid; place-items: center; font-family: "Trebuchet MS", sans-serif; }
-  #stage { position: relative; width: min(100vw, 177.7778vh); aspect-ratio: 16 / 9; background: #241a24; box-shadow: 0 24px 90px #000b; }
-  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
-  #sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #rotate { display: none; position: absolute; inset: 0; place-items: center; padding: 32px; text-align: center; color: #fff0d0; background: #241a24; font-size: 20px; }
-  @media (orientation: portrait) and (max-width: 700px) { #rotate { display: grid; } }
+  :root {
+    --ink: #30231d;
+    --cream: #fff3d4;
+    --gold: #f5c85c;
+    --rust: #c7593a;
+    --panel: rgba(35, 25, 21, 0.91);
+  }
+  html, body { margin: 0; width: 100%; height: 100%; background: #1b1512; overflow: hidden; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--cream); }
+  #scene { display: block; width: 100vw; height: 100vh; image-rendering: auto; cursor: pointer; }
+  #hud-top, #hud-bottom { position: fixed; left: 0; right: 0; pointer-events: none; transition: opacity .18s; }
+  .dim { opacity: .22; }
+  #hud-top { top: 0; height: 92px; display: flex; align-items: stretch; gap: 12px; padding: 10px 16px; box-sizing: border-box;
+    background: linear-gradient(#241a16f2, #241a16d6); border-bottom: 3px solid #d9a552; }
+  .brand { width: 245px; padding: 3px 8px 0 8px; }
+  .brand strong { display: block; font-size: 27px; letter-spacing: 1.6px; color: var(--gold); line-height: 1.05; }
+  .brand span { font: 700 12px system-ui, sans-serif; letter-spacing: 2.3px; color: #d9b98d; }
+  #act-chapter { font: 800 11px system-ui, sans-serif; letter-spacing: 2px; color: #e8a75d; }
+  #act-name { font: 700 18px system-ui, sans-serif; letter-spacing: 2.6px; color: var(--cream); }
+  .progress { flex: 1; padding: 6px 14px 0; }
+  .progress-head { display: flex; justify-content: space-between; font: 700 13px system-ui, sans-serif; letter-spacing: 1.4px; color: #f1d8ac; }
+  .bar { position: relative; height: 15px; margin-top: 9px; border: 2px solid #d2a35d; border-radius: 8px; background: #4a3427; overflow: hidden; }
+  #distance-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8ab070, #f4c85f); transition: width .1s linear; }
+  .tick { position: absolute; top: -3px; height: 20px; width: 3px; background: #f7e6c3; opacity: .8; }
+  .metrics { display: flex; gap: 10px; align-items: stretch; }
+  .metric { min-width: 118px; padding: 7px 11px 4px; border: 2px solid #8b6746; border-radius: 8px; background: #3a291f; text-align: center; }
+  .metric label { display: block; font: 800 10px system-ui, sans-serif; letter-spacing: 1.8px; color: #d8b884; }
+  .metric b { font-size: 25px; color: var(--cream); }
+  #feathers { font-size: 24px; color: #f3b95c; letter-spacing: 3px; }
+  #alert-label { font: 800 11px system-ui, sans-serif; letter-spacing: 1.5px; color: #eac48f; }
+  .alertbar { height: 8px; border: 1px solid #b58a56; border-radius: 5px; background: #4b3528; margin-top: 5px; overflow: hidden; }
+  #alert-fill { height: 100%; width: 8%; background: #8fc08b; }
+  #hud-bottom { bottom: 0; height: 72px; display: flex; align-items: center; gap: 14px; padding: 0 18px; box-sizing: border-box;
+    background: linear-gradient(#211813d9, #211813f5); border-top: 3px solid #d9a552; }
+  .chip { padding: 7px 13px; border: 2px solid #8b6746; border-radius: 8px; background: #3b2b21; font: 700 12px system-ui, sans-serif; letter-spacing: 1px; white-space: nowrap; }
+  .chip em { font-style: normal; color: var(--gold); }
+  .chip kbd { display: inline-block; background: #f3d69b; color: var(--ink); border-radius: 4px; padding: 1px 6px; font: 800 12px system-ui, sans-serif; margin-right: 5px; }
+  #stamina-track { width: 120px; height: 10px; border: 1px solid #b58a56; border-radius: 6px; background: #4b3528; overflow: hidden; }
+  #stamina-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #6ea875, #bcd57c); }
+  #objective-text { flex: 1; text-align: right; font: 700 14px system-ui, sans-serif; color: #f0d5a6; letter-spacing: .8px; }
+  #toast { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); padding: 8px 22px; border: 2px solid #f1c46d; border-radius: 6px;
+    background: #2d1f19ed; color: #ffe6ad; font: 800 17px system-ui, sans-serif; letter-spacing: 1px; pointer-events: none; text-align: center; }
+  #toast:empty { display: none; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #1c1412d9, #1c141273 62%, #1c141233); }
+  #overlay.hidden, .hidden { display: none !important; }
+  .card { width: 660px; max-width: 92vw; padding: 30px 38px 26px; box-sizing: border-box; border: 4px solid #e1ad5b; border-radius: 14px;
+    background: var(--panel); box-shadow: 0 20px 70px #0008, inset 0 0 0 2px #63442d; }
+  #overlay[data-screen="title"] { justify-content: flex-start; }
+  #overlay[data-screen="title"] .card { margin-left: 44px; }
+  #panel-kicker { font: 800 13px system-ui, sans-serif; letter-spacing: 3px; color: #e9a85e; }
+  #panel-title { font-size: 78px; line-height: .94; margin: 14px 0 12px; color: var(--cream); text-shadow: 4px 5px 0 #8c412d; }
+  #panel-title em { font-style: normal; color: var(--gold); }
+  #panel-sub { font-size: 20px; line-height: 1.45; color: #f0d9b2; margin-bottom: 22px; }
+  #panel-stats { display: grid; gap: 8px; margin-bottom: 24px; }
+  .stat { display: flex; justify-content: space-between; gap: 16px; padding: 8px 13px; border: 1px solid #8b6746; border-radius: 7px; background: #3a291f; }
+  .stat span { font: 800 12px system-ui, sans-serif; letter-spacing: 1.6px; color: #ddb681; }
+  .stat strong { font: 700 15px system-ui, sans-serif; color: #fff0cd; text-align: right; }
+  .buttons { display: flex; gap: 12px; }
+  button { flex: 1; padding: 15px 18px; border: 3px solid #6b4427; border-radius: 9px; cursor: pointer; font: 800 19px system-ui, sans-serif; letter-spacing: 1px; }
+  #panel-button { background: linear-gradient(#ffd77e, #eda844); color: #352015; box-shadow: 0 5px 0 #8b5626; }
+  #panel-button2 { background: #f1dab3; color: #3a2719; box-shadow: 0 5px 0 #8c7453; }
+  button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  button:active { transform: translateY(2px); }
+  #panel-foot { margin-top: 18px; font: 700 12px/1.6 system-ui, sans-serif; letter-spacing: .5px; color: #c8a87c; }
 </style>
 </head>
 <body>
-<main id="stage" aria-label="The Last Gobble, a Thanksgiving escape game">
-  <canvas id="game" width="1280" height="720" aria-label="A turkey escapes a farmer, carving knives and an oven through farmyard, pantry and kitchen"></canvas>
-  <p id="sr" role="status" aria-live="polite">The Last Gobble. Press Enter or choose Start Escape.</p>
-  <div id="rotate">Turn your device sideways to play The Last Gobble.</div>
-</main>
+<canvas id="scene" width="1280" height="720" aria-label="Feast or Flight: a turkey escapes the farmer, the oven and the carving knife across three acts"></canvas>
+
+<div id="hud-top">
+  <div class="brand"><strong>FEAST OR FLIGHT</strong><span><span id="act-chapter">ACT I</span> · <span id="act-name">FARMYARD</span></span></div>
+  <div class="progress">
+    <div class="progress-head"><span>ESCAPE ROUTE</span><span id="distance-text">0 / 450 m</span></div>
+    <div class="bar"><div id="distance-fill"></div><i class="tick" style="left:33.3%"></i><i class="tick" style="left:66.6%"></i></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><label>SCORE</label><b id="score-value">0</b></div>
+    <div class="metric"><label>FEATHERS</label><b id="feathers">❦❦❦</b></div>
+    <div class="metric"><label id="alert-label">TRAILING</label><div class="alertbar"><div id="alert-fill"></div></div></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="hud-bottom">
+  <div class="chip"><kbd>⇧</kbd>SPRINT <span id="stamina-track"><span id="stamina-fill"></span></span></div>
+  <div class="chip"><kbd>W</kbd>JUMP <kbd>S</kbd>SLIDE</div>
+  <div class="chip"><kbd>H</kbd>HIDE <kbd>F</kbd>CORN ×<em id="decoy-count">3</em></div>
+  <div class="chip"><kbd>P</kbd>PAUSE <span id="mute-state">SOUND ON</span></div>
+  <div id="objective-text">Reach the garden door before dinner is served</div>
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <div id="panel-kicker"></div>
+    <h1 id="panel-title"></h1>
+    <p id="panel-sub"></p>
+    <div id="panel-stats"></div>
+    <div class="buttons">
+      <button id="panel-button" type="button">START ESCAPE</button>
+      <button id="panel-button2" type="button">TITLE SCREEN</button>
+    </div>
+    <div id="panel-foot"></div>
+  </div>
+</div>
+
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
