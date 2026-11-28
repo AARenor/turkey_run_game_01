@@ -274,9 +274,6 @@ export function updateGame(game, dt, input) {
   }
 
   if (input.anyPressed(['KeyE']) || input.mouse.clicked) tossCorn(game, input);
-  if (input.anyPressed(['KeyM'])) game.soundEvents.push('mute');
-  if (input.anyPressed(['KeyP'])) game.soundEvents.push('pause');
-
   updateFarmer(game, dt);
 
   for (const kernel of game.corn) {

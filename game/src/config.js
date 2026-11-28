@@ -4,7 +4,8 @@
 export const VIEW_W = 1024;
 export const VIEW_H = 640;
 
-export const ARENA = { x: 244, y: 72, w: 536, h: 484 };
+export const ARENA = { x: 204, y: 72, w: 616, h: 484 };
+export const SIDE = { left: 12, leftW: 184, right: 828, rightW: 184 };
 export const TOP = { h: 64 };
 export const BOTTOM_Y = 566;
 

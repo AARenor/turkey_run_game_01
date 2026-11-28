@@ -1,7 +1,7 @@
 // Everything the player sees: the flight HUD, the arena and the title/end
 // screens. This file only draws; it never changes game state.
 
-import { ARENA, PALETTE, RULES, STAGES, VIEW_H, VIEW_W } from './config.js';
+import { ARENA, PALETTE, RULES, SIDE, STAGES, VIEW_H, VIEW_W } from './config.js';
 import {
   drawCorn, drawExit, drawFarmer, drawFence, drawGround, drawHayBale, drawKnife, drawOven,
   drawSpeech, drawStars, drawTurkey, knifePoint, label, meter, panel, rounded,
@@ -47,35 +47,33 @@ function drawTopBar(ctx, game) {
     box(ctx, 312 + i * 27, 22, 22, 20, i < game.stageIndex ? '#4d8752' : i === game.stageIndex ? '#c07b32' : '#334047');
     label(ctx, String(i + 1), 323 + i * 27, 32, 12, '#fff2d2', 'center');
   }
+  box(ctx, 410, 7, 248, 50, '#1d2b31');
+  label(ctx, 'WIN', 422, 21, 11, '#8fdc95');
+  label(ctx, '2 corn → exit', 458, 21, 11, '#e7d9bb');
+  label(ctx, 'LOSE', 422, 44, 11, '#ff8a6b');
+  label(ctx, '0 lives / timer', 458, 44, 11, '#e7d9bb');
 
-
-  box(ctx, 410, 7, 330, 50, '#1d2b31');
-  label(ctx, 'WIN', 422, 21, 12, '#8fdc95');
-  label(ctx, '2 corn, then reach the exit', 458, 21, 12, '#e7d9bb');
-  label(ctx, 'LOSE', 422, 44, 12, '#ff8a6b');
-  label(ctx, '0 lives or the dinner bell', 458, 44, 12, '#e7d9bb');
-
-  label(ctx, 'SCORE', 760, 17, 11, '#d7c19a');
-  label(ctx, String(game.score).padStart(6, '0'), 760, 39, 22, '#ffdc82');
-  label(ctx, 'TIME', 875, 17, 11, '#d7c19a');
+  label(ctx, 'SCORE', 676, 17, 11, '#d7c19a');
+  label(ctx, String(game.score).padStart(6, '0'), 676, 39, 22, '#ffdc82');
+  label(ctx, 'TIME', 798, 17, 11, '#d7c19a');
   const time = Math.ceil(game.remaining);
   label(ctx, `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`,
-    875, 39, 22, time < 20 ? '#ff7461' : '#fff0ca');
-  label(ctx, 'LIVES', 965, 17, 11, '#d7c19a');
+    798, 39, 22, time < 20 ? '#ff7461' : '#fff0ca');
+  label(ctx, 'LIVES', 934, 17, 11, '#d7c19a');
   for (let i = 0; i < RULES.lives; i += 1) {
-    label(ctx, i < game.lives ? '♥' : '♡', 967 + i * 18, 40, 21, i < game.lives ? '#f0604b' : '#627078', 'center');
+    label(ctx, i < game.lives ? '♥' : '♡', 946 + i * 23, 40, 22, i < game.lives ? '#f0604b' : '#627078', 'center');
   }
 }
 
 function drawObjectivePanel(ctx, game) {
-  panel(ctx, 12, 72, 224, 486, 'ESCAPE PLAN');
-  label(ctx, `${game.stage.name} · STAGE ${game.stageIndex + 1}`, 26, 112, 15, '#ffd98b');
-  meter(ctx, 26, 130, 196, 9, (game.stageIndex + 1) / 3, '#e3a24c');
+  panel(ctx, SIDE.left, 72, SIDE.leftW, 486, 'ESCAPE PLAN');
+  label(ctx, `${game.stage.name} · ${game.stageIndex + 1}/3`, 26, 112, 14, '#ffd98b');
+  meter(ctx, 26, 130, 156, 9, (game.stageIndex + 1) / 3, '#e3a24c');
 
   label(ctx, 'OBJECTIVES', 26, 160, 12, '#b7c8c6');
-  checkLine(ctx, 26, 184, game.collected >= RULES.cornPerStage, `Grab corn ${game.collected}/${RULES.cornPerStage}`);
-  const extra = game.stageIndex === 0 ? 'Avoid the farmer\'s sight'
-    : game.stageIndex === 1 ? 'Dodge the carving knife' : 'Dodge oven + knives';
+  checkLine(ctx, 26, 184, game.collected >= RULES.cornPerStage, `Corn ${game.collected}/${RULES.cornPerStage}`);
+  const extra = game.stageIndex === 0 ? 'Stay out of sight'
+    : game.stageIndex === 1 ? 'Dodge carving knife' : 'Dodge oven + knives';
   checkLine(ctx, 26, 210, game.stageIndex === 0 ? game.spotted === false && game.collected > 0 : true, extra);
   checkLine(ctx, 26, 236, false, `Reach the ${game.stageIndex === 2 ? 'cat flap' : 'exit'}`);
 
@@ -84,70 +82,70 @@ function drawObjectivePanel(ctx, game) {
   const status = farmer.state === 'CHASE' ? 'CHASING!' : farmer.state === 'LURED' ? 'FOLLOWING CORN'
     : farmer.state === 'SEARCH' ? 'SEARCHING' : farmer.alert > 0.2 ? 'SUSPICIOUS' : 'PATROLLING';
   const statusColor = farmer.state === 'CHASE' ? '#ff7360' : farmer.state === 'PATROL' ? '#9ed4a0' : '#ffd078';
-  label(ctx, status, 26, 301, 19, statusColor);
-  meter(ctx, 26, 317, 196, 11, farmer.alert, farmer.state === 'CHASE' ? '#e7523d' : '#f0b348');
-  label(ctx, 'SIGHT CONE', 26, 340, 11, '#b7c8c6');
-  label(ctx, farmer.state === 'CHASE' ? 'LOCKED ON' : farmer.alert > 0.3 ? 'SWEEPING' : 'CLEAR', 222, 340, 11, statusColor, 'right');
+  label(ctx, status, 26, 301, 18, statusColor);
+  meter(ctx, 26, 317, 156, 11, farmer.alert, farmer.state === 'CHASE' ? '#e7523d' : '#f0b348');
+  label(ctx, 'SIGHT', 26, 340, 11, '#b7c8c6');
+  label(ctx, farmer.state === 'CHASE' ? 'LOCKED ON' : farmer.alert > 0.3 ? 'SWEEPING' : 'CLEAR', 182, 340, 10, statusColor, 'right');
 
   label(ctx, 'DANGERS HERE', 26, 374, 12, '#b7c8c6');
   if (game.stageIndex === 0) {
-    label(ctx, '• Farmer with a lantern', 26, 397, 12, '#f0d3a5');
-    label(ctx, '• Fences box you in', 26, 418, 12, '#f0d3a5');
-    label(ctx, '• Hay bales = hiding spots', 26, 439, 12, '#f0d3a5');
+    label(ctx, '• Farmer + lantern', 26, 397, 11, '#f0d3a5');
+    label(ctx, '• Fenced farmyard', 26, 418, 11, '#f0d3a5');
+    label(ctx, '• Hay = hiding spots', 26, 439, 11, '#f0d3a5');
   } else if (game.stageIndex === 1) {
-    label(ctx, '• Swinging carving knife', 26, 397, 12, '#f0d3a5');
-    label(ctx, '• Farmer searches longer', 26, 418, 12, '#f0d3a5');
-    label(ctx, '• Hay bales still hide you', 26, 439, 12, '#f0d3a5');
+    label(ctx, '• Swinging knife', 26, 397, 11, '#f0d3a5');
+    label(ctx, '• Longer search', 26, 418, 11, '#f0d3a5');
+    label(ctx, '• Hay still hides', 26, 439, 11, '#f0d3a5');
   } else {
-    label(ctx, '• Blazing oven mouth', 26, 397, 12, '#ffad74');
-    label(ctx, '• Two carving knives', 26, 418, 12, '#ffad74');
-    label(ctx, '• Farmer never gives up', 26, 439, 12, '#ffad74');
+    label(ctx, '• Blazing oven', 26, 397, 11, '#ffad74');
+    label(ctx, '• Two knives', 26, 418, 11, '#ffad74');
+    label(ctx, '• Relentless farmer', 26, 439, 11, '#ffad74');
   }
 
-  box(ctx, 24, 466, 200, 72, '#1a252b');
+  box(ctx, 24, 466, 160, 72, '#1a252b');
   label(ctx, 'TURKEY TACTICS', 34, 482, 11, '#d9aa5f');
-  label(ctx, 'Hide in hay to break sight.', 34, 503, 11, '#e6d9bd');
-  label(ctx, 'Toss corn to pull him away.', 34, 522, 11, '#e6d9bd');
+  label(ctx, 'Hide in hay: break sight.', 34, 503, 10, '#e6d9bd');
+  label(ctx, 'Toss corn: pull him away.', 34, 522, 10, '#e6d9bd');
 }
 
 function drawStatusPanel(ctx, game) {
-  panel(ctx, 788, 72, 224, 486, 'RUN STATUS');
-  label(ctx, 'SCORE', 804, 106, 12, '#b7c8c6');
-  label(ctx, String(game.score).padStart(6, '0'), 804, 132, 29, '#ffe08a');
-  label(ctx, `BEST ${String(game.best).padStart(6, '0')}`, 1002, 106, 11, '#cbb895', 'right');
+  panel(ctx, SIDE.right, 72, SIDE.rightW, 486, 'RUN STATUS');
+  label(ctx, 'SCORE', 844, 106, 12, '#b7c8c6');
+  label(ctx, String(game.score).padStart(6, '0'), 844, 132, 28, '#ffe08a');
+  label(ctx, `BEST ${String(game.best).padStart(6, '0')}`, 996, 106, 10, '#cbb895', 'right');
 
-  box(ctx, 802, 154, 196, 52, '#1a252b');
-  label(ctx, 'COMBO', 814, 170, 11, '#b7c8c6');
-  label(ctx, `x${game.combo}`, 814, 193, 23, '#ffb45e');
-  label(ctx, game.comboTime > 0 ? 'KEEP IT GOING' : 'COLLECT TO BUILD', 986, 191, 10, '#d3c2a0', 'right');
+  box(ctx, 842, 154, 156, 52, '#1a252b');
+  label(ctx, 'COMBO', 854, 170, 11, '#b7c8c6');
+  label(ctx, `x${game.combo}`, 854, 193, 23, '#ffb45e');
+  label(ctx, game.comboTime > 0 ? 'KEEP IT GOING' : 'COLLECT TO BUILD', 986, 191, 9, '#d3c2a0', 'right');
 
-  label(ctx, 'DISTANCE', 804, 228, 11, '#b7c8c6');
-  label(ctx, `${Math.floor(game.distance / 10)} m`, 1002, 228, 11, '#e8d5ae', 'right');
-  meter(ctx, 804, 242, 196, 10, game.stageIndex / 3 + (game.collected / RULES.cornPerStage) / 3, '#69a95c');
-  label(ctx, 'STAMINA', 804, 270, 11, '#b7c8c6');
-  meter(ctx, 804, 284, 196, 10, game.stamina / RULES.staminaMax, '#5cc2c4');
+  label(ctx, 'DISTANCE', 844, 228, 11, '#b7c8c6');
+  label(ctx, `${Math.floor(game.distance / 10)} m`, 996, 228, 11, '#e8d5ae', 'right');
+  meter(ctx, 844, 242, 156, 10, game.stageIndex / 3 + (game.collected / RULES.cornPerStage) / 3, '#69a95c');
+  label(ctx, 'STAMINA', 844, 270, 11, '#b7c8c6');
+  meter(ctx, 844, 284, 156, 10, game.stamina / RULES.staminaMax, '#5cc2c4');
 
-  label(ctx, 'HAZARDS', 804, 316, 12, '#b7c8c6');
+  label(ctx, 'HAZARDS', 844, 316, 12, '#b7c8c6');
   const hazards = [
     ['FARMER', game.farmer.state === 'CHASE' ? 'CHASING' : game.farmer.state === 'PATROL' ? 'PATROL' : 'SEARCH', game.farmer.state === 'CHASE' ? '#ff7561' : '#ffcf7b'],
     ['KNIFE', game.stage.knives.length ? `${game.stage.knives.length} SWINGING` : 'AHEAD', game.stage.knives.length ? '#ff7561' : '#b7c8c6'],
     ['OVEN', game.stage.oven ? 'SCORCHING' : 'AHEAD', game.stage.oven ? '#ff7561' : '#b7c8c6'],
   ];
   hazards.forEach(([name, status, color], i) => {
-    box(ctx, 804, 330 + i * 26, 196, 22, '#1a252b');
-    label(ctx, name, 813, 341 + i * 26, 11, '#e6d9bd');
-    label(ctx, status, 991, 341 + i * 26, 11, color, 'right');
+    box(ctx, 844, 330 + i * 26, 156, 22, '#1a252b');
+    label(ctx, name, 853, 341 + i * 26, 10, '#e6d9bd');
+    label(ctx, status, 991, 341 + i * 26, 10, color, 'right');
   });
 
-  label(ctx, 'CONTROLS', 804, 428, 12, '#b7c8c6');
+  label(ctx, 'CONTROLS', 844, 428, 12, '#b7c8c6');
   const controls = [
-    'WASD / ARROWS   move',
-    'SPACE   sprint (stamina)',
-    'SHIFT / H   hide in hay',
-    'E / CLICK   toss corn lure',
-    'P pause   ·   M sound',
+    'WASD / ARROWS  move',
+    'SPACE  sprint',
+    'SHIFT / H  hide in hay',
+    'E / CLICK  corn lure',
+    'P pause · M sound',
   ];
-  controls.forEach((line, i) => label(ctx, line, 804, 450 + i * 19, 11, '#e2d3b3', 'left', 'normal'));
+  controls.forEach((line, i) => label(ctx, line, 844, 450 + i * 19, 10, '#e2d3b3', 'left', 'normal'));
 }
 
 function drawArena(ctx, game) {
@@ -205,7 +203,7 @@ function drawArena(ctx, game) {
   for (const knife of game.stage.knives) drawKnife(ctx, knife, game.time);
   ctx.save();
   ctx.translate(game.turkey.x, game.turkey.y);
-  ctx.scale(1.5, 1.5);
+  ctx.scale(1.75, 1.75);
   ctx.translate(-game.turkey.x, -game.turkey.y);
   drawTurkey(ctx, game.turkey, game.time);
   ctx.restore();
