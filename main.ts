@@ -1,4 +1,4 @@
-// Hand-in program for Gobble Gone (Node 22, standard library only).
+// Hand-in program for Turkey Trot: Breakout (Node 22, standard library only).
 // The deliverable is the static game under game/ and the four browser renders
 // under screenshots/. This program copies both to the output directory and
 // writes the dossier the competition's own library builds from those bytes.

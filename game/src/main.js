@@ -1,5 +1,5 @@
-// Entry point: starts the loop, routes menu clicks, drains sound events and
-// freezes fixed game states for the four honest browser screenshots.
+// Entry point for Turkey Trot: Breakout. Starts the loop, routes menu clicks,
+// drains sound events and freezes fixed game states for browser screenshots.
 
 import { ARENA, RULES } from './config.js';
 import { createInput } from './input.js';
@@ -84,6 +84,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// Each pose below is a real game state rendered by the same drawGame path as
+// normal play; only the initial state is set, so the screenshots are renders
+// of this game's own code rather than assembled images.
 function prepareShot(name) {
   if (name === 'title') {
     game.time = 1.4;
@@ -100,19 +103,31 @@ function prepareShot(name) {
     finishRun(game, 'win', 'Out through the cat flap, dinner cancelled');
     return;
   }
+  if (name === 'caught') {
+    startRun(game);
+    game.score = 4900;
+    game.best = 12450;
+    game.distance = 1080;
+    game.remaining = 46;
+    game.lives = 0;
+    game.time = 4.2;
+    finishRun(game, 'lose', 'The farmer caught the turkey by the barn door');
+    return;
+  }
   startRun(game);
   if (name === 'cover') {
     enterStage(game, 2);
     game.collected = RULES.cornPerStage;
     game.corn.forEach((kernel) => { kernel.taken = true; });
-    game.turkey.x = 310;
-    game.turkey.y = 300;
-    game.turkey.facing = { x: 1, y: -0.35 };
-    game.farmer.x = 430;
-    game.farmer.y = 174;
+    game.turkey.x = 312;
+    game.turkey.y = 276;
+    game.turkey.facing = { x: 0.85, y: -0.52 };
+    game.turkey.moving = true;
+    game.farmer.x = 452;
+    game.farmer.y = 172;
     game.farmer.facing = { x: -0.9, y: 0.45 };
     game.farmer.state = 'CHASE';
-    game.farmer.bubble = 1;
+    game.farmer.bubble = 0;
     game.spotted = true;
     game.time = 1.5;
     game.score = 12450;
@@ -121,16 +136,17 @@ function prepareShot(name) {
     game.decoyCharges = 2;
     game.stamina = 74;
     game.distance = 1240;
-    game.banner = { text: 'SPOTTED!', detail: 'The farmer is closing in — keep moving', life: 1.2 };
+    game.banner = { text: 'OVEN AHEAD!', detail: 'Keep moving — time your crossing', life: 1.2 };
   } else if (name === 'barn') {
     enterStage(game, 1);
-    game.collected = RULES.cornPerStage;
-    game.corn.forEach((kernel) => { kernel.taken = true; });
-    game.turkey.x = 170;
-    game.turkey.y = 300;
+    game.collected = 1;
+    game.corn[0].taken = true;
+    game.turkey.x = 168;
+    game.turkey.y = 296;
     game.turkey.facing = { x: 0.6, y: -0.8 };
-    game.farmer.x = 400;
-    game.farmer.y = 180;
+    game.turkey.moving = true;
+    game.farmer.x = 412;
+    game.farmer.y = 182;
     game.farmer.facing = { x: -1, y: 0.4 };
     game.farmer.state = 'CHASE';
     game.farmer.alert = 1;
@@ -142,16 +158,6 @@ function prepareShot(name) {
     game.remaining = 72;
     game.distance = 910;
     game.banner = { text: 'MIND THE KNIFE!', detail: 'Keep moving. Time your crossing.', life: 1.2 };
-  } else if (name === 'caught') {
-    startRun(game);
-    game.score = 4900;
-    game.best = 12450;
-    game.distance = 1080;
-    game.remaining = 46;
-    game.lives = 0;
-    game.time = 4.2;
-    finishRun(game, 'lose', 'The farmer caught the turkey by the barn door');
-    return;
   } else {
     enterStage(game, 0);
     game.collected = RULES.cornPerStage;
@@ -173,5 +179,5 @@ function prepareShot(name) {
 }
 
 if (shot) prepareShot(shot);
-announce('Gobble Gone: a turkey escape game. Press Start Escape to play.');
+announce('Turkey Trot: a turkey escape game. Press Start Escape to play.');
 requestAnimationFrame(frame);

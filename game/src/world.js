@@ -2,7 +2,7 @@
 // three-stage escape. Pure simulation: drawing lives in render.js.
 
 import { ARENA, RULES, STAGES } from './config.js';
-import { knifePoint } from './art.js';
+import { knifePoint } from './props.js';
 
 const TAU = Math.PI * 2;
 

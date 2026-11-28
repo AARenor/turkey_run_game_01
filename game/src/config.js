@@ -1,5 +1,5 @@
-// Shared tuning and stage descriptions for Gobble Gone.
-// One screen is a fixed 1024 by 640 design; the canvas is scaled by CSS.
+// Shared tuning and stage copy for "Turkey Trot: Breakout".
+// The design canvas is 1024x640; CSS scales it to the browser window.
 
 export const VIEW_W = 1024;
 export const VIEW_H = 640;
@@ -35,6 +35,7 @@ export const STAGES = [
     corn: [[70, 210], [250, 175], [390, 275]],
     knives: [],
     oven: null,
+    danger: 'FARMER + LANTERN',
   },
   {
     name: 'BARN',
@@ -48,6 +49,7 @@ export const STAGES = [
     corn: [[90, 290], [280, 230], [430, 120]],
     knives: [{ anchorX: 270, anchorY: -20, length: 210, speed: 1.55, phase: 0.4 }],
     oven: null,
+    danger: 'SWINGING KNIFE',
   },
   {
     name: 'KITCHEN',
@@ -64,6 +66,7 @@ export const STAGES = [
       { anchorX: 400, anchorY: -18, length: 190, speed: 1.25, phase: 2.1 },
     ],
     oven: { x: 175, y: 370, w: 174, h: 104 },
+    danger: 'OVEN + TWO KNIVES',
   },
 ];
 
